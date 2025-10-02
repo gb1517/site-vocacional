@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Descubra sua Vocação</title>
+  <meta name="description" content="Teste vocacional minimalista para ajudar você a descobrir áreas e profissões alinhadas ao seu perfil." />
+  <style>
+    :root{
+      --bg: #ffffff;
+      --fg: #0f172a; /* slate-900 */
+      --muted:#64748b; /* slate-500 */
+      --card:#f8fafc;  /* slate-50 */
+      --border:#e2e8f0;/* slate-200 */
+      --accent:#111827;/* neutral-900 */
+      --primary:#2563eb;/* blue-600 */
+      --primary-weak:#dbeafe;/* blue-100 */
+      --ok:#059669; /* green-600 */
+      --warn:#d97706; /* amber-600 */
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body{
+      margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, "Helvetica Neue", Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      color:var(--fg); background:var(--bg); line-height:1.5;
+    }
+    header{
+      position: sticky; top:0; z-index: 10;
+      backdrop-filter: blur(8px);
+      background: rgba(255,255,255,.7);
+      border-bottom:1px solid var(--border);
+    }
+    .container{ max-width: 980px; margin: 0 auto; padding: 16px; }
+    .brand{ display:flex; align-items:center; gap:10px; font-weight:700; letter-spacing:.3px; }
+    .logo{ width:36px; height:36px; border-radius:12px; background:linear-gradient(135deg, var(--primary), #7c3aed); display:grid; place-items:center; color:white; font-weight:800; }
+    nav{ display:flex; gap:12px; align-items:center; }
+    nav a{ text-decoration:none; color:var(--fg); font-weight:500; padding:8px 12px; border-radius:12px; }
+    nav a:hover{ background:var(--card); }
+    .hero{ padding: 56px 16px 32px; }
+    .grid-2{ display:grid; grid-template-columns: 1.1fr 1fr; gap:24px; }
+    .card{ background:var(--card); border:1px solid var(--border); border-radius:20px; padding:24px; }
+    h1{ font-size: clamp(28px, 3.4vw, 44px); margin: 0 0 10px; letter-spacing:-.5px; }
+    h2{ font-size: clamp(20px, 2.6vw, 28px); margin: 8px 0 16px; }
+    p.lead{ color:var(--muted); font-size: clamp(14px, 1.8vw, 18px); margin:0; }
+    .actions{ display:flex; gap:12px; margin-top:18px; flex-wrap:wrap; }
+    .btn{ appearance:none; border:1px solid var(--border); background:#fff; color:var(--fg); padding:12px 16px; border-radius:14px; cursor:pointer; font-weight:600; }
+    .btn.primary{ background:var(--primary); color:white; border-color:transparent; }
+    .btn.ghost{ background:transparent; }
+    .tag{ display:inline-flex; align-items:center; gap:8px; background:var(--primary-weak); color:#1e3a8a; padding:6px 10px; border-radius:999px; font-size:12px; font-weight:700; }
+
+    /* Quiz */
+    #quizSection{ display:none; }
+    .q{ padding:18px; border:1px solid var(--border); border-radius:16px; margin-bottom:14px; background:#fff; }
+    .q h3{ margin:0 0 12px; font-size:18px; }
+    .options{ display:grid; gap:8px; }
+    .opt{
+      border:1px solid var(--border); border-radius:12px; padding:12px; display:flex; align-items:center; gap:10px; cursor:pointer; background:var(--card);
+      transition:.2s border, .2s transform;
+    }
+    .opt:hover{ border-color:var(--primary); transform: translateY(-1px); }
+    .opt input{ accent-color: var(--primary); }
+
+    .progress{ height:10px; background:var(--card); border-radius:999px; overflow:hidden; border:1px solid var(--border); }
+    .bar{ height:100%; width:0%; background:linear-gradient(90deg, var(--primary), #7c3aed); transition: width .3s ease; }
+
+    /* Results */
+    #resultSection{ display:none; }
+    .pill{ background:#eef2ff; color:#3730a3; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:700; }
+    .list{ display:grid; gap:10px; }
+    .list li{ background:#fff; border:1px solid var(--border); border-radius:14px; padding:12px 14px; }
+
+    footer{ border-top:1px solid var(--border); margin-top:48px; }
+
+    @media (max-width: 860px){ .grid-2{ grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container" style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+      <div class="brand"><div class="logo">V</div>Descubra sua Vocação</div>
+      <nav>
+        <a href="#sobre">Sobre</a>
+        <a href="#quizSection">Teste</a>
+        <a href="#resultSection">Resultado</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero grid-2">
+      <div>
+        <span class="tag">Teste vocacional</span>
+        <h1>Encontre áreas e profissões alinhadas com você</h1>
+        <p class="lead">Um questionário rápido e objetivo. Ao final, você verá suas <strong>top 3 áreas</strong> com explicações e profissões sugeridas.</p>
+        <div class="actions">
+          <button id="startBtn" class="btn primary">Começar agora</button>
+          <button id="scrollToQuiz" class="btn">Ver perguntas</button>
+          <button id="printBtnTop" class="btn ghost" title="Salvar em PDF">Salvar em PDF</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Como funciona</h2>
+        <ol class="list" style="counter-reset: step; list-style:none; padding-left:0;">
+          <li class="list">
+            <div class="pill">1</div>
+            <div><strong>Responda 12 perguntas</strong> rápidas sobre preferências, habilidades e valores.</div>
+          </li>
+          <li class="list">
+            <div class="pill">2</div>
+            <div><strong>Algoritmo simples</strong> soma pontos por áreas profissionais.</div>
+          </li>
+          <li class="list">
+            <div class="pill">3</div>
+            <div><strong>Veja as sugestões</strong> com explicações, cursos e profissões para explorar.</div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="sobre" class="card" aria-label="Sobre o teste">
+      <h2>Sobre</h2>
+      <p>Este teste não é determinístico, mas um <strong>guia de autoconhecimento</strong>. Use-o para refletir, pesquisar cursos e conversar com profissionais.</p>
+    </section>
+
+    <section class="card" style="margin-top:16px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px;">
+        <h2 id="quizTitle" style="margin:0;">Teste vocacional</h2>
+        <div style="min-width:200px; flex:1; max-width:360px;">
+          <div class="progress" aria-label="Progresso"><div id="bar" class="bar"></div></div>
+          <div style="font-size:12px; color:var(--muted); margin-top:6px;"><span id="progressText">0</span>/12 respondidas</div>
+        </div>
+      </div>
+
+      <section id="quizSection">
+        <!-- Perguntas -->
+      </section>
+
+      <div id="quizCta" style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button id="finishBtn" class="btn primary">Ver resultado</button>
+        <button id="resetBtn" class="btn">Limpar respostas</button>
+      </div>
+    </section>
+
+    <section id="resultSection" class="card" aria-live="polite">
+      <h2>Seu resultado</h2>
+      <p class="lead" id="resultLead">Responda ao teste para ver suas áreas sugeridas.</p>
+      <div id="topAreas" style="display:grid; gap:14px; margin-top:8px;"></div>
+      <div class="actions">
+        <button id="printBtn" class="btn">Imprimir / Salvar PDF</button>
+        <button id="retakeBtn" class="btn">Refazer teste</button>
+        <button id="copyBtn" class="btn ghost">Copiar resumo</button>
+      </div>
+    </section>
+
+    <footer class="container" style="padding:24px 0; color:var(--muted);">
+      Feito com foco em simplicidade e clareza. ✨
+    </footer>
+  </main>
+
+  <script>
+    // ====== DADOS DAS ÁREAS ======
+    const AREAS = {
+      tecnologia: {
+        nome: 'Tecnologia',
+        resumo: 'Resolver problemas com lógica e dados; criar software, apps e sistemas.',
+        profissoes: ['Desenvolvedor(a)', 'Cientista de Dados', 'Eng. de Software', 'Analista de Sistemas']
+      },
+      saude: {
+        nome: 'Saúde',
+        resumo: 'Cuidar de pessoas, prevenção e promoção da saúde.',
+        profissoes: ['Enfermagem', 'Medicina', 'Fisioterapia', 'Nutrição', 'Psicologia']
+      },
+      educacao: {
+        nome: 'Educação',
+        resumo: 'Ensinar, orientar e facilitar aprendizagem ao longo da vida.',
+        profissoes: ['Professor(a)', 'Pedagogia', 'Educação Física', 'Educação Especial']
+      },
+      artes: {
+        nome: 'Artes & Design',
+        resumo: 'Expressão criativa, estética e comunicação visual/sonora.',
+        profissoes: ['Design', 'Ilustração', 'Música', 'Artes Cênicas', 'Arquitetura']
+      },
+      negocios: {
+        nome: 'Negócios & Gestão',
+        resumo: 'Planejar, liderar equipes, marketing e finanças para gerar resultados.',
+        profissoes: ['Administração', 'Marketing', 'Finanças', 'Empreendedorismo']
+      },
+      direito: {
+        nome: 'Direito',
+        resumo: 'Argumentação, mediação de conflitos e garantia de justiça.',
+        profissoes: ['Advocacia', 'Defensoria', 'Promotoria', 'Magistratura']
+      },
+      engenharia: {
+        nome: 'Engenharias',
+        resumo: 'Projetar e construir soluções físicas e tecnológicas.',
+        profissoes: ['Eng. Civil', 'Eng. Elétrica', 'Eng. Mecânica', 'Eng. Produção']
+      },
+      comunicacao: {
+        nome: 'Comunicação & Mídia',
+        resumo: 'Conteúdo, jornalismo, publicidade e relações públicas.',
+        profissoes: ['Jornalismo', 'Publicidade', 'Relações Públicas', 'Conteúdo Digital']
+      },
+      agrarias: {
+        nome: 'Ciências Agrárias & Meio Ambiente',
+        resumo: 'Natureza, produção sustentável e recursos ambientais.',
+        profissoes: ['Agronomia', 'Veterinária', 'Eng. Ambiental', 'Gestão Ambiental']
+      },
+      social: {
+        nome: 'Serviço Público & Impacto Social',
+        resumo: 'Políticas públicas, ONGs e projetos sociais.',
+        profissoes: ['Serviço Social', 'Gestão Pública', 'Ciências Sociais', 'Terceiro Setor']
+      }
+    };
+
+    // ====== PERGUNTAS ======
+    const QUESTIONS = [
+      { t: 'O que te motiva mais?', opts: [
+        ['Inovar e criar soluções digitais', 'tecnologia'],
+        ['Cuidar diretamente das pessoas', 'saude'],
+        ['Ensinar e ver alguém aprender', 'educacao'],
+        ['Expressar ideias por arte/design', 'artes'],
+        ['Empreender e liderar projetos', 'negocios']
+      ]},
+      { t: 'Em qual ambiente você se imagina melhor?', opts: [
+        ['Computador/laboratório de dados', 'tecnologia'],
+        ['Hospital/clínica', 'saude'],
+        ['Sala de aula', 'educacao'],
+        ['Estúdio/atelier', 'artes'],
+        ['Escritório/empresa', 'negocios']
+      ]},
+      { t: 'Qual habilidade você mais se identifica?', opts: [
+        ['Raciocínio lógico e análise', 'tecnologia'],
+        ['Empatia e escuta ativa', 'saude'],
+        ['Clareza ao explicar conteúdos', 'educacao'],
+        ['Criatividade visual/sonora', 'artes'],
+        ['Liderança e negociação', 'negocios']
+      ]},
+      { t: 'Qual matéria da escola/curso te atrai mais?', opts: [
+        ['Matemática/Física', 'engenharia'],
+        ['Biologia', 'saude'],
+        ['História/Redação', 'comunicacao'],
+        ['Artes', 'artes'],
+        ['Geografia/Economia', 'negocios']
+      ]},
+      { t: 'Tipo de atividade favorita', opts: [
+        ['Prototipar e construir coisas', 'engenharia'],
+        ['Atuar em campo com natureza', 'agrarias'],
+        ['Analisar dados e otimizar processos', 'tecnologia'],
+        ['Planejar campanhas e estratégias', 'negocios'],
+        ['Acompanhar e orientar pessoas', 'social']
+      ]},
+      { t: 'Que tipo de problema você gosta de resolver?', opts: [
+        ['Melhorar sistemas e aplicativos', 'tecnologia'],
+        ['Reduzir desigualdades e ajudar comunidades', 'social'],
+        ['Convencer com argumentos e lógica', 'direito'],
+        ['Projetar estruturas/máquinas', 'engenharia'],
+        ['Criar materiais mais didáticos', 'educacao']
+      ]},
+      { t: 'Ferramenta favorita no dia a dia', opts: [
+        ['Código e automações', 'tecnologia'],
+        ['Estetoscópio e instrumentos clínicos', 'saude'],
+        ['Quadro, slides e materiais didáticos', 'educacao'],
+        ['Câmeras, microfone e edição', 'comunicacao'],
+        ['Planilhas e dashboards', 'negocios']
+      ]},
+      { t: 'O que você quer ver como resultado do seu trabalho?', opts: [
+        ['Um app/plataforma útil', 'tecnologia'],
+        ['Pessoas recuperando qualidade de vida', 'saude'],
+        ['Alunos aprendendo melhor', 'educacao'],
+        ['Uma peça/obra que emociona', 'artes'],
+        ['Uma empresa crescendo', 'negocios']
+      ]},
+      { t: 'Seu perfil social/profissional é mais…', opts: [
+        ['Introvertido(a) analítico(a)', 'tecnologia'],
+        ['Cuidador(a) paciente', 'saude'],
+        ['Comunicador(a) extrovertido(a)', 'comunicacao'],
+        ['Artista expressivo(a)', 'artes'],
+        ['Líder de times/projetos', 'negocios']
+      ]},
+      { t: 'Qual valor pesa mais na sua decisão?', opts: [
+        ['Autonomia e inovação', 'tecnologia'],
+        ['Estabilidade e segurança', 'direito'],
+        ['Reconhecimento artístico', 'artes'],
+        ['Contribuição científica/técnica', 'engenharia'],
+        ['Impacto social direto', 'social']
+      ]},
+      { t: 'Onde você gostaria de trabalhar?', opts: [
+        ['Startup/empresa de tecnologia', 'tecnologia'],
+        ['Hospital/UBS/clínica', 'saude'],
+        ['Escola/curso/edtech', 'educacao'],
+        ['Agência/produtora de conteúdo', 'comunicacao'],
+        ['Construtora/indústria', 'engenharia']
+      ]},
+      { t: 'Qual formação te chama mais atenção?', opts: [
+        ['Cursos técnicos/Computação/Engenharia', 'tecnologia'],
+        ['Ciências da Saúde', 'saude'],
+        ['Licenciaturas', 'educacao'],
+        ['Artes/Design/Arquitetura', 'artes'],
+        ['Administração/Economia', 'negocios']
+      ]}
+    ];
+
+    // ====== RENDER PERGUNTAS ======
+    const quizSection = document.getElementById('quizSection');
+    const progressText = document.getElementById('progressText');
+    const bar = document.getElementById('bar');
+
+    function renderQuiz(){
+      quizSection.innerHTML = '';
+      QUESTIONS.forEach((q, idx) => {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'q';
+        const qid = `q${idx}`;
+        wrapper.innerHTML = `
+          <h3>${idx+1}. ${q.t}</h3>
+          <div class="options">
+            ${q.opts.map((o,i)=>{
+              const [label, area] = o;
+              const id = `${qid}_${i}`;
+              return `
+              <label class="opt" for="${id}">
+                <input type="radio" name="${qid}" id="${id}" value="${area}" />
+                <span>${label}</span>
+              </label>`
+            }).join('')}
+          </div>
+        `;
+        quizSection.appendChild(wrapper);
+      });
+    }
+
+    // ====== PROGRESSO ======
+    function getAnsweredCount(){
+      let count = 0;
+      QUESTIONS.forEach((q, idx) => {
+        const qid = `q${idx}`;
+        if (document.querySelector(`input[name="${qid}"]:checked`)) count++;
+      });
+      return count;
+    }
+    function updateProgress(){
+      const answered = getAnsweredCount();
+      progressText.textContent = answered;
+      const pct = Math.round((answered/QUESTIONS.length)*100);
+      bar.style.width = pct + '%';
+    }
+
+    // ====== CÁLCULO ======
+    function calculate(){
+      const scores = {};
+      Object.keys(AREAS).forEach(k => scores[k] = 0);
+      QUESTIONS.forEach((q, idx) => {
+        const qid = `q${idx}`;
+        const sel = document.querySelector(`input[name="${qid}"]:checked`);
+        if(sel){ scores[sel.value]++; }
+      });
+      return scores;
+    }
+
+    function sortTop(scores){
+      return Object.entries(scores).sort((a,b)=> b[1]-a[1]);
+    }
+
+    function fmtTop(top){
+      return top.map(([k,v])=> `${AREAS[k].nome} (${v} ponto${v!==1?'s':''})`).join(', ');
+    }
+
+    // ====== RESULTADO ======
+    const resultSection = document.getElementById('resultSection');
+    const topAreasDiv = document.getElementById('topAreas');
+    const resultLead = document.getElementById('resultLead');
+
+    function showResult(){
+      const scores = calculate();
+      const answered = getAnsweredCount();
+      if(answered === 0){
+        alert('Responda pelo menos uma pergunta.');
+        return;
+      }
+      const sorted = sortTop(scores);
+      const top3 = sorted.slice(0,3);
+
+      topAreasDiv.innerHTML = top3.map(([k,v], i)=>{
+        const a = AREAS[k];
+        return `
+          <div class="q" style="background: #fff;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+              <h3 style="margin:0;">${i+1}º • ${a.nome} <span class="pill" style="margin-left:8px;">${v} ponto${v!==1?'s':''}</span></h3>
+              <span style="font-size:12px; color:var(--muted);">${Math.round((v/answered)*100)}% de afinidade</span>
+            </div>
+            <p style="margin:.5rem 0 0.75rem; color:var(--muted);">${a.resumo}</p>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              ${a.profissoes.map(p=>`<span class="pill" style="background:#ecfeff; color:#155e75;">${p}</span>`).join('')}
+            </div>
+            <details style="margin-top:10px;">
+              <summary style="cursor:pointer;">Sugestões do próximo passo</summary>
+              <ul class="list" style="margin-top:8px;">
+                <li>Pesquise <strong>currículos de cursos</strong> (ementas) na sua região.</li>
+                <li>Assista a <strong>depoimentos</strong> de profissionais e rotinas de trabalho.</li>
+                <li>Busque uma <strong>atividade prática</strong> curta (curso livre, voluntariado, projeto).</li>
+              </ul>
+            </details>
+          </div>
+        `;
+      }).join('');
+
+      resultLead.innerHTML = `Com base nas suas respostas (${answered}/12), suas áreas com maior afinidade são: <strong>${fmtTop(top3)}</strong>.`;
+      resultSection.style.display = 'block';
+      document.getElementById('resultSection').scrollIntoView({behavior:'smooth'});
+    }
+
+    // ====== CONTROLES ======
+    function resetQuiz(){
+      document.querySelectorAll('#quizSection input[type="radio"]').forEach(i => i.checked = false);
+      updateProgress();
+      topAreasDiv.innerHTML='';
+      resultLead.textContent = 'Responda ao teste para ver suas áreas sugeridas.';
+      resultSection.style.display = 'none';
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+
+    // ====== INIT ======
+    renderQuiz();
+    updateProgress();
+
+    // Mostrar seção do quiz ao iniciar
+    const startBtn = document.getElementById('startBtn');
+    const scrollToQuiz = document.getElementById('scrollToQuiz');
+    const finishBtn = document.getElementById('finishBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const retakeBtn = document.getElementById('retakeBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const printBtn = document.getElementById('printBtn');
+    const printBtnTop = document.getElementById('printBtnTop');
+
+    startBtn.addEventListener('click', ()=>{
+      document.getElementById('quizSection').style.display = 'block';
+      document.getElementById('quizSection').scrollIntoView({behavior:'smooth'});
+    });
+    scrollToQuiz.addEventListener('click', ()=>{
+      document.getElementById('quizSection').style.display = 'block';
+      document.getElementById('quizSection').scrollIntoView({behavior:'smooth'});
+    });
+
+    quizSection.addEventListener('change', updateProgress);
+
+    finishBtn.addEventListener('click', showResult);
+    resetBtn.addEventListener('click', resetQuiz);
+    retakeBtn.addEventListener('click', resetQuiz);
+
+    copyBtn.addEventListener('click', ()=>{
+      const scores = calculate();
+      const sorted = sortTop(scores).slice(0,3);
+      const text = `Minhas top áreas: ${fmtTop(sorted)}.`;
+      navigator.clipboard.writeText(text).then(()=>{
+        copyBtn.textContent = 'Copiado!';
+        setTimeout(()=> copyBtn.textContent = 'Copiar resumo', 1500);
+      });
+    });
+
+    function printNow(){ window.print(); }
+    printBtn.addEventListener('click', printNow);
+    printBtnTop.addEventListener('click', printNow);
+  </script>
+</body>
+</html>
